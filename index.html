@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIND X</title>
+
+<style>
+:root{
+ --bg:#050505;
+ --card:#0f0f0f;
+ --text:#ffffff;
+ --neon:#00fff0;
+ --accent:#a855f7;
+}
+body.light{
+ --bg:#f4f4f4;
+ --card:#ffffff;
+ --text:#000000;
+ --neon:#6366f1;
+ --accent:#9333ea;
+}
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+
+header{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:14px;
+ background:linear-gradient(90deg,var(--neon),var(--accent));
+ color:#000;
+ font-weight:bold;
+}
+
+.card{
+ background:var(--card);
+ margin:12px;
+ padding:16px;
+ border-radius:14px;
+ box-shadow:0 0 18px rgba(0,255,240,.25);
+}
+
+.icon{
+ font-size:48px;
+ text-align:center;
+ margin-bottom:8px;
+}
+
+button{
+ width:100%;
+ padding:12px;
+ margin-top:12px;
+ border:none;
+ border-radius:10px;
+ background:linear-gradient(90deg,var(--neon),var(--accent));
+ color:#000;
+ font-weight:bold;
+}
+
+input, input[type=range]{
+ width:100%;
+ margin-top:8px;
+ padding:8px;
+}
+
+.result{
+ margin-top:14px;
+ padding:12px;
+ border-radius:10px;
+ border:1px solid var(--neon);
+ background:#000;
+ color:var(--text);
+}
+
+.tab{display:none}
+.tab.active{display:block}
+
+nav{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ display:flex;
+ background:#000;
+ border-top:1px solid var(--neon);
+}
+nav button{
+ flex:1;
+ background:none;
+ color:var(--neon);
+}
+
+#settings{
+ display:none;
+ position:fixed;
+ top:60px;
+ left:10px;
+ background:#000;
+ border:1px solid var(--neon);
+ border-radius:10px;
+ padding:12px;
+ z-index:1000;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <span onclick="openSettings()" style="cursor:pointer;">⚙️</span>
+ <span>FIND X</span>
+</header>
+
+<!-- SETTINGS -->
+<div id="settings">
+ <label>
+  🌙 Dark Mode
+  <input type="checkbox" checked onchange="toggleDark(this)">
+ </label>
+</div>
+
+<!-- BASIC -->
+<div id="basic" class="tab active card">
+<div class="icon">🧮</div>
+<h3>BASIC CALCULATOR</h3>
+<input id="expr" type="tel" inputmode="numeric" placeholder="25*4+10">
+<button onclick="basicCalc()">CALCULATE</button>
+<div class="result">
+ Result: <b><span id="basicOut">0</span></b>
+</div>
+</div>
+
+<!-- SIP -->
+<div id="sip" class="tab card">
+<div class="icon">📈</div>
+<h3>SIP CALCULATOR</h3>
+
+Monthly SIP ₹ <span id="sipV">10000</span>
+<input type="range" min="500" max="100000" value="10000"
+ oninput="sipV.innerText=this.value">
+
+Return % <span id="rateV">12</span>
+<input type="range" min="1" max="20" value="12"
+ oninput="rateV.innerText=this.value">
+
+Years <span id="yearV">10</span>
+<input type="range" min="1" max="30" value="10"
+ oninput="yearV.innerText=this.value">
+
+Step-Up % <span id="stepV">10</span>
+<input type="range" min="0" max="20" value="10"
+ oninput="stepV.innerText=this.value">
+
+<button onclick="sipCalc()">CALCULATE</button>
+
+<div class="result">
+ Invested Amount: ₹ <span id="invested">0</span><br>
+ Estimated Returns: ₹ <span id="returns">0</span><br>
+ <b>Total Value: ₹ <span id="total">0</span></b>
+</div>
+</div>
+
+<!-- STOCK -->
+<div id="stock" class="tab card">
+<div class="icon">💹</div>
+<h3>STOCK CALCULATOR</h3>
+
+<input id="buy" placeholder="Buy Price">
+<input id="sell" placeholder="Sell Price">
+<input id="qty" placeholder="Quantity">
+
+<button onclick="stockCalc()">CALCULATE</button>
+
+<div class="result">
+ Profit / Loss: ₹ <b><span id="stockOut">0</span></b>
+</div>
+</div>
+
+<nav>
+<button onclick="showTab('basic')">BASIC</button>
+<button onclick="showTab('sip')">SIP</button>
+<button onclick="showTab('stock')">STOCK</button>
+</nav>
+
+<script>
+function showTab(id){
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function openSettings(){
+ let s=document.getElementById("settings");
+ s.style.display = s.style.display==="block" ? "none" : "block";
+}
+
+function toggleDark(el){
+ document.body.classList.toggle("light", !el.checked);
+}
+
+function basicCalc(){
+ try{
+  basicOut.innerText = eval(expr.value);
+ }catch{
+  basicOut.innerText = "Invalid";
+ }
+}
+
+// Version-1 compatible SIP logic
+function sipCalc(){
+ let sip = +sipV.innerText;
+ let rate = +rateV.innerText/100/12;
+ let years = +yearV.innerText;
+ let step = +stepV.innerText;
+
+ let investedAmt = sip*12*years;
+ let totalVal = 0;
+ let s = sip;
+
+ for(let y=0;y<years;y++){
+  totalVal += s*((Math.pow(1+rate,12)-1)/rate)*(1+rate);
+  s += s*step/100;
+ }
+
+ invested.innerText = investedAmt.toFixed(0);
+ total.innerText = totalVal.toFixed(0);
+ returns.innerText = (totalVal-investedAmt).toFixed(0);
+}
+
+function stockCalc(){
+ stockOut.innerText = (sell.value-buy.value)*qty.value;
+}
+</script>
+
+</body>
+</html>
